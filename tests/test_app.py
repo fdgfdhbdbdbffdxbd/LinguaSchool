@@ -141,6 +141,19 @@ class SecurityTests(unittest.TestCase):
         result=runner.invoke(args=['seed'])
         self.assertEqual(result.exit_code,0,result.output)
         self.assertEqual(db.session.scalar(db.select(db.func.count(Attempt.id))),5000)
-        self.assertNotEqual(runner.invoke(args=['seed']).exit_code,0)
+        repeated=runner.invoke(args=['seed'])
+        self.assertNotEqual(repeated.exit_code,0)
+        self.assertIn('reset-db',repeated.output)
+        self.assertEqual(db.session.scalar(db.select(db.func.count(User.id))),4)
+
+    def test_reset_db_needs_confirmation_and_recovers_blocked_seed(self):
+        runner=self.app.test_cli_runner()
+        self.assertNotEqual(runner.invoke(args=['reset-db']).exit_code,0)
+        self.assertEqual(db.session.scalar(db.select(db.func.count(User.id))),5)
+        self.assertEqual(runner.invoke(args=['reset-db','--yes']).exit_code,0)
+        self.assertEqual(db.session.scalar(db.select(db.func.count(User.id))),0)
+        result=runner.invoke(args=['seed'])
+        self.assertEqual(result.exit_code,0,result.output)
+        self.assertEqual(db.session.scalar(db.select(db.func.count(User.id))),4)
 
 if __name__=='__main__': unittest.main(verbosity=2)

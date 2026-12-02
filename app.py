@@ -109,6 +109,13 @@ QUESTIONS = [
     ('Had I known, I ___ helped.', ['would have', 'will', 'had'], '0'),
 ]
 
+DEMO_ACCOUNTS = (
+    ('admin@demo.local', 'Администратор', 'admin'),
+    ('teacher@demo.local', 'Анна Смирнова', 'teacher'),
+    ('student@demo.local', 'Иван Петров', 'student'),
+    ('student2@demo.local', 'Мария Орлова', 'student'),
+)
+
 def audit(action):
     db.session.add(Audit(user_id=current_user.id if current_user.is_authenticated else None, action=action))
     db.session.commit()
@@ -272,7 +279,8 @@ def create_app(config=None):
         ids = [c.id for c in courses]
         lessons = db.session.scalars(db.select(Lesson).where(Lesson.course_id.in_(ids)).order_by(Lesson.starts)).all()
         attempts = db.session.scalars(db.select(Attempt).filter_by(user_id=current_user.id, synthetic=False).order_by(Attempt.id.desc()).limit(10)).all()
-        return render_template('dashboard.html', courses=courses, lessons=lessons, attempts=attempts)
+        return render_template('dashboard.html', courses=courses, lessons=lessons, attempts=attempts,
+            titles={c.id: c.title for c in courses})
 
     @app.route('/test', methods=['GET','POST'])
     @roles('student')
@@ -395,21 +403,32 @@ def create_app(config=None):
         db.create_all()
         click.echo('Schema created')
 
+    @app.cli.command('reset-db')
+    @click.option('--yes', is_flag=True, help='Confirm deletion of every row in this database.')
+    def reset_db(yes):
+        """Drop all tables and recreate an empty schema (destructive)."""
+        if not yes:
+            raise click.ClickException('This command deletes all data. Re-run with --yes to confirm.')
+        db.drop_all()
+        db.create_all()
+        click.echo('Schema recreated without data. Run seed next.')
+
     @app.cli.command('seed')
     def seed():
+        """Create demo accounts, courses and 5000 synthetic attempts (empty database only)."""
         db.create_all()
-        if db.session.scalar(db.select(User.id).limit(1)):
-            raise click.ClickException('Seed requires an empty database')
+        if db.session.scalar(db.select(db.func.count(User.id))):
+            raise click.ClickException('Seed requires an empty database; existing data was left unchanged. '
+                'To rebuild the demo data run: flask --app app reset-db --yes, then seed again.')
         credentials=[]
-        for role, name in [('admin','Администратор'),('teacher','Анна Смирнова'),('student','Иван Петров'),('student','Мария Орлова')]:
-            email = f'{role if role != "student" or not any(x[0] == "student@demo.local" for x in credentials) else "student2"}@demo.local'
+        for email, name, role in DEMO_ACCOUNTS:
             password = secrets.token_urlsafe(15)
             u = User(email=email,name=name,role=role,password_hash=passwords.hash(password),phone_cipher=app.extensions['cipher'].encrypt(b'+70000000000').decode())
             db.session.add(u)
             credentials.append((email,password))
         db.session.flush()
         teacher = db.session.scalar(db.select(User).filter_by(role='teacher'))
-        students = db.session.scalars(db.select(User).filter_by(role='student')).all()
+        students = db.session.scalars(db.select(User).filter_by(role='student').order_by(User.id)).all()
         for title,level in [('Английский для начинающих','A1'),('Разговорный английский','B1')]:
             c=Course(title=title,level=level,teacher_id=teacher.id,content='Авторский урок школы LinguaSchool\nPresent Simple: I work. She works.\nПрактика: напишите пять предложений о своём дне.')
             db.session.add(c)
@@ -423,7 +442,8 @@ def create_app(config=None):
             level='A1' if score<40 else 'A2' if score<70 else 'B1' if score<90 else 'B2'
             db.session.add(Attempt(user_id=students[i%2].id,score=score,level=level,created=now()-timedelta(days=rng.randrange(180)),synthetic=True))
         db.session.commit()
-        click.echo('5000 synthetic attempts created. SAVE THESE PASSWORDS (shown once):')
+        click.echo('Demo data created: 2 courses, lessons, homework, 5000 synthetic attempts.')
+        click.echo('SAVE THESE PASSWORDS (shown once) and sign in at http://127.0.0.1:5000:')
         for email,password in credentials: click.echo(f'{email}  {password}')
 
     return app
