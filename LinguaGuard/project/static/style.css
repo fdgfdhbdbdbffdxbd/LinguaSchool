@@ -1,0 +1,49 @@
+:root{--ink:#162c3b;--muted:#52697a;--bg:#f4f7fa;--accent:#076e68;--line:#dce5eb}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg)}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}aside{position:fixed;inset:0 auto 0 0;width:250px;background:#fff;border-right:1px solid var(--line);padding:28px 22px;overflow:auto}.brand{display:block;color:var(--ink);font-size:27px;font-weight:800}.brand span{color:var(--accent)}.brand small{font-size:19px}.side-label,.eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:800;color:var(--muted)}.side-label{margin-top:38px}nav a{display:block;color:var(--ink);padding:11px 12px;margin:3px 0;border-radius:8px}nav a:hover{background:#e8f3f0;text-decoration:none}.account{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}.account small{display:block;color:var(--muted);margin:6px 0}.account a{font-size:13px}main{margin-left:250px;padding:45px 5%;max-width:1550px;min-height:100vh}.guest{margin:0;max-width:none}h1{font-size:36px;line-height:1.2;letter-spacing:-1px;margin:12px 0 18px}h2{font-size:24px;line-height:1.3}h3{font-size:19px}.lead{font-size:18px;color:var(--muted);margin-bottom:30px}.hero{display:flex;justify-content:space-between;align-items:center;background:#dcefe9;border-radius:18px;padding:32px;margin:25px 0 35px;gap:30px}.hero h2{font-size:30px}.hero-letter{font-size:112px;line-height:1;color:#80b7a7;font-weight:800;padding:15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}.card{background:#fff;border:1px solid var(--line);padding:25px;border-radius:12px;margin:18px 0;box-shadow:0 4px 20px #162c3b04}.grid .card{margin:0}.course-link{display:block;color:var(--ink)}.course-link:hover{border-color:var(--accent);text-decoration:none}.tag{display:inline-block;background:#edf4f7;color:#386071;font-size:13px;padding:5px 10px;border-radius:6px}.row{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:#fff;border-bottom:1px solid var(--line);gap:15px}.button,button{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:600 15px system-ui;cursor:pointer;margin:6px 0}.button:hover,button:hover{background:#075c57;text-decoration:none}.quiet{background:#e7eff2;color:var(--ink)}.danger{background:#a63339}input,select,textarea{display:block;width:100%;font:16px system-ui;border:1px solid #b8c9d4;border-radius:7px;background:#fff;padding:11px;color:var(--ink);margin-top:7px}label{display:block;margin:16px 0;font-weight:600}textarea{resize:vertical}.radio{font-weight:400}.radio input{display:inline;width:auto;margin-right:10px}fieldset{min-width:0}legend{font-weight:700;padding:6px 12px}details{margin-top:20px}summary{cursor:pointer;font-weight:700;color:var(--accent);padding:12px 0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}th{background:#eaf0f4}small,footer{color:var(--muted)}footer{margin-top:60px;font-size:12px}.notice{background:#d9eee4;border-left:4px solid var(--accent);padding:14px}.notice.error{background:#fae4e4;border-color:#b83b42}.prose{white-space:pre-wrap;overflow-wrap:anywhere}.watermark{padding:12px 0;color:#687f8f;font-size:13px}.login{max-width:1100px;margin:10vh auto;display:grid;grid-template-columns:1.2fr 1fr;gap:70px;align-items:center}.login h1{font-size:52px}.login .card{padding:35px}.login button{width:100%}.lesson h2{margin-bottom:8px}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d79327;outline-offset:3px}@media(max-width:800px){aside{position:relative;width:auto;padding:18px}nav{display:flex;flex-wrap:wrap}nav a{font-size:13px}.side-label,.account{margin-top:15px}main{margin-left:0;padding:26px 18px}.login{display:block;margin:30px auto}.login h1{font-size:37px}.hero-letter{display:none}.hero{padding:23px}h1{font-size:29px}.grid{grid-template-columns:1fr}}
+
+/* Управление пользователями */
+.panel-head,.actions,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.panel-head{justify-content:space-between;margin-bottom:22px}
+.panel-head h1,.filters label,.filters button,.actions button{margin:0}
+.actions a,.filters a{font-weight:600;font-size:14px}
+.actions .button{color:white}
+.actions button{font-size:14px;padding:8px 12px}
+.quiet:hover{background:#d6e5eb;color:var(--ink)}
+.danger:hover{background:#80202a}
+.admin-table{border:1px solid var(--line);border-radius:12px;background:white}
+.admin-table tbody tr:last-child td{border:0}
+.admin-table tr:hover{background:#f3faf8}
+.admin-table td,h1,.credentials code,.user-grid p{overflow-wrap:anywhere}
+.admin-table td{min-width:110px}
+.admin-table th{white-space:nowrap}
+.admin-table small{font-size:13px}
+.status{display:inline-block;padding:4px 10px;font-size:13px;font-weight:600;border-radius:16px}
+.open{background:#def5ea;color:#095e52}
+.closed{background:#fce6e4;color:#912d36}
+.user-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.user-grid h2,.credentials h2{margin-top:0}
+.user-grid .hint{color:var(--muted);font-size:14px}
+.credentials{max-width:650px}
+.credentials code{display:block;font-size:22px;background:var(--bg);padding:15px;border-radius:8px}
+.filters{align-items:flex-end;padding:18px}
+.filters label{flex:1 1 210px;min-width:0;font-size:14px}
+.filters a{padding:10px 0}
+.pager{margin-top:16px}
+@media(max-width:1100px){.user-grid{display:block}.user-grid .card{padding:18px}}
+@media(max-width:700px){
+.admin-table thead{display:none}
+.admin-table table,.admin-table tbody{display:block}
+.admin-table tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:15px;border-bottom:1px solid var(--line)}
+.admin-table td{display:block;min-width:0;max-width:100%;border:0;padding:0}
+.admin-table td:first-child,.admin-table td:last-child{width:100%}
+.admin-table tr:last-child{border:0}
+.admin-table .actions{margin-top:6px}
+.filters label{flex-basis:100%}
+}
+.signup{text-align:center;margin-bottom:0}
+.signup a{font-weight:700}
+.register{margin:2vh auto}
+.register .card h2{margin-top:0}
+.register label{margin-bottom:5px}
+.register button{margin-top:18px}
+.login section,.login .card{min-width:0}
+@media(max-width:800px){.register .card{padding:20px}.login h1{font-size:32px}.register .lead{margin:12px 0}}

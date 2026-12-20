@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% from 'macros.html' import token,group_select with context %}{% block content %}<p class="eyebrow">ПЛАН ОБУЧЕНИЯ</p><h1>Расписание занятий</h1><p class="lead">Местное время школы. Здесь отображаются актуальные изменения.</p><div class="card">
+  <div class="panel-head">
+    <strong>Занятий в выборке: {{ total }}</strong>
+    <div class="actions">
+      {% for key,label in [('all','Все занятия'),('next','Предстоящие'),('past','Прошедшие')] %}
+        <a class="{{ 'button' if scope==key else '' }}" href="{{ url_for('schedule',scope=key) }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% if pages>1 %}
+    <div class="actions">
+      {% if page>1 %}<a href="{{ url_for('schedule',scope=scope,page=page-1) }}">← Назад</a>{% endif %}
+      <span>Страница {{ page }} из {{ pages }}</span>
+      {% if page<pages %}<a href="{{ url_for('schedule',scope=scope,page=page+1) }}">Далее →</a>{% endif %}
+      {% if page>2 %}<a href="{{ url_for('schedule',scope=scope,page=1) }}">В начало</a>{% endif %}
+      {% if page<pages-1 %}<a href="{{ url_for('schedule',scope=scope,page=pages) }}">В конец</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% if user.role!='student' %}<details><summary>Назначить занятие</summary><form method="post" action="/lessons/save" class="card">{{ token() }}{{ group_select(groups) }}<label>Тема<input name="topic" required maxlength="150"></label><div class="grid"><label>Начало<input type="datetime-local" name="starts" required></label><label>Окончание<input type="datetime-local" name="ends" required></label></div><label>Аудитория<input name="room" required maxlength="80"></label><button>Добавить в расписание</button></form></details>{% endif %}{% for l in lessons %}<section class="card lesson"><div><span class="tag">{{ l.starts.replace('T',' / ') }}</span><h2>{{ l.topic }}</h2><p>{{ l.group_title }} · {{ l.teacher }}</p><p>{{ l.room }} · окончание {{ l.ends.replace('T',' ') }}</p></div>{% if user.role!='student' %}<details><summary>Изменить занятие</summary><form method="post" action="/lessons/save">{{ token() }}<input type="hidden" name="id" value="{{ l.id }}"><input type="hidden" name="group_id" value="{{ l.group_id }}"><label>Начало<input type="datetime-local" name="starts" value="{{ l.starts }}" required></label><label>Окончание<input type="datetime-local" name="ends" value="{{ l.ends }}" required></label><label>Аудитория<input name="room" value="{{ l.room }}" required></label><label>Тема<input name="topic" value="{{ l.topic }}" required></label><button>Сохранить</button></form><form method="post" action="/lessons/{{ l.id }}/delete">{{ token() }}<button class="danger">Отменить занятие</button></form></details>{% endif %}</section>{% else %}<p>Занятия пока не назначены.</p>{% endfor %}{% endblock %}

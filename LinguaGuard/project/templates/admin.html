@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import token,group_select with context %}
+{% block content %}
+<p class="eyebrow">АДМИНИСТРАТОР</p>
+<div class="panel-head">
+  <h1>Управление школой</h1>
+  <a class="button" href="/admin/journal">Журнал пользователей →</a>
+</div>
+<h2>Пользователи <span class="tag">{{ users|length }}</span></h2>
+<div class="table-wrap admin-table">
+<table>
+  <thead><tr><th>Имя и логин</th><th>Роль</th><th>Доступ</th><th>Действия</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td><strong>{{ u.name }}</strong>{% if u.id==user.id %} <small>· Вы</small>{% endif %}<br><small>{{ u.username }}</small></td>
+      <td>{{ roles[u.role] }}</td>
+      <td><span class="status {{ 'open' if u.active else 'closed' }}">{{ 'Открыт' if u.active else 'Закрыт' }}</span></td>
+      <td><div class="actions">
+        <a href="/admin/users/{{ u.id }}/edit">Изменить</a>
+        {% if u.id!=user.id %}
+          <a href="/admin/users/{{ u.id }}/edit#password">Пароль</a>
+          <form method="post" action="/admin/users/{{ u.id }}/toggle">
+            {{ token() }}<input type="hidden" name="version" value="{{ u.session_version }}">
+            <button class="quiet">{{ 'Отключить' if u.active else 'Включить' }}</button>
+          </form>
+        {% else %}<a href="/password">Сменить пароль</a>{% endif %}
+      </div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<details><summary>＋ Создать пользователя</summary>
+<form method="post" class="card">{{ token() }}
+  <label>Имя<input name="name" required minlength="2" maxlength="100"></label>
+  <label>Логин<input name="username" pattern="[a-zA-Z0-9_.\-]+" required minlength="3" maxlength="40"></label>
+  <label>Роль<select name="role">{% for k,v in roles.items() %}<option value="{{ k }}" {% if k=='student' %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Начальный пароль, от 12 до 128 символов<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+  <button>Создать</button>
+</form>
+</details>
+<h2>Зачисление в группы</h2><form method="post" action="/admin/enroll" class="card">{{ token() }}<label>Ученик<select name="user_id">{% for u in users if u.role=='student' and u.active %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></label>{{ group_select(groups) }}<button>Зачислить</button></form>{% for e in enrollments %}<div class="row"><span>{{ e.name }} · {{ e.title }}</span><form method="post" action="/admin/enroll">{{ token() }}<input type="hidden" name="user_id" value="{{ e.user_id }}"><input type="hidden" name="group_id" value="{{ e.group_id }}"><input type="hidden" name="remove" value="1"><button class="quiet">Отчислить</button></form></div>{% endfor %}<details><summary>Новый курс и новая группа</summary><form class="card" method="post" action="/admin/courses">{{ token() }}<h3>Курс</h3><label>Название<input name="title" required></label><label>Язык<input name="language" required></label><label>Уровень<input name="level" required></label><label>Описание<textarea name="description" required></textarea></label><label>Преподаватель<select name="teacher_id">{% for u in users if u.role=='teacher' and u.active %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></label><button>Добавить курс</button></form><form class="card" method="post" action="/admin/groups">{{ token() }}<h3>Группа</h3><label>Название<input name="title" required></label><label>Курс<select name="course_id">{% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}</select></label><button>Создать группу</button></form></details>{% endblock %}

@@ -1,5 +1,11 @@
 # LinguaSchool
 
+## Курсовой проект «Школа иностранных языков»
+
+[Версия LinguaGuard на SQLite](LinguaGuard/README.md) · [Записка PDF](LinguaGuard/report/LinguaGuard.pdf) · [Word](LinguaGuard/report/LinguaGuard.docx) · [78 проверок](LinguaGuard/verification/test-results.txt)
+
+## Версия LinguaSchool на PostgreSQL
+
 Учебная защищённая ИС школы иностранных языков на Flask и PostgreSQL. Включены исходный код, интерфейс, тесты, генератор 5000 записей, проектная документация, материалы документации и речь. Локальный быстрый запуск использует SQLite; вариант по методичке — PostgreSQL через Docker.
 
 ## Быстрый запуск в Windows

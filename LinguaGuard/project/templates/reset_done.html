@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow">УПРАВЛЕНИЕ ШКОЛОЙ</p>
+<h1>Пароль сброшен</h1>
+<section class="card credentials">
+  <h2>{{ target.name }} · {{ target.username }}</h2>
+  <p>Новый пароль</p>
+  <code>{{ password }}</code>
+  <p>{% if demo %}Общий пароль предназначен только для локальной демонстрации.{% else %}Сохраните пароль сейчас и передайте его пользователю лично. После ухода со страницы повторный просмотр недоступен.{% endif %}</p>
+  <p>Старые сеансы завершены. {% if not target.active %}Доступ к аккаунту остаётся закрытым.{% else %}Попросите пользователя сменить пароль после входа.{% endif %}</p>
+  <div class="actions"><a class="button" href="/admin">К пользователям</a><a href="/admin/journal?user_id={{ target.id }}">Открыть историю</a></div>
+</section>
+{% endblock %}

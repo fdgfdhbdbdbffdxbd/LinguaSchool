@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="/admin">← Управление школой</a>
+<h1>Журнал пользователей</h1>
+<p>Изменения учётных записей и состава групп. Время указано в UTC.</p>
+<form class="filters card" method="get">
+  <label>Пользователь<select name="user_id">
+    <option value="">Все пользователи</option>
+    {% for u in users %}<option value="{{ u.id }}" {% if uid==u.id|string %}selected{% endif %}>{{ u.name }} · {{ u.username }}</option>{% endfor %}
+  </select></label>
+  <label>Действие<select name="action">
+    <option value="">Все действия</option>
+    {% for k,v in labels.items() %}<option value="{{ k }}" {% if action==k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select></label>
+  <button>Показать</button><a href="/admin/journal">Сбросить фильтры</a>
+</form>
+{% if events %}
+<div class="table-wrap admin-table"><table>
+  <thead><tr><th>Дата и время</th><th>Кто изменил</th><th>Пользователь</th><th>Действие</th><th>Подробности</th></tr></thead>
+  <tbody>{% for e in events %}<tr>
+    <td>{{ e.created[:10] }}<br><small>{{ e.created[11:19] }}</small></td>
+    <td>{{ e.actor or 'Система' }}{% if e.actor_id %}<br><small>№{{ e.actor_id }}</small>{% endif %}</td>
+    <td><a href="/admin/users/{{ e.target_id }}/edit">{{ e.target }}</a><br><small>№{{ e.target_id }}</small></td>
+    <td><strong>{{ labels[e.action] }}</strong></td>
+    <td>{{ e.title or e.detail or '—' }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="card">Записей по выбранным условиям пока нет.</p>{% endif %}
+<div class="actions pager">
+  {% if page>1 %}<a href="{{ url_for('user_journal', user_id=uid, action=action, page=page-1) }}">← Новее</a>{% endif %}
+  {% if page>1 or more %}Страница {{ page }}{% endif %}
+  {% if more %}<a href="{{ url_for('user_journal', user_id=uid, action=action, page=page+1) }}">Старее →</a>{% endif %}
+</div>
+{% endblock %}
