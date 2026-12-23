@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import token with context %}
+{% macro version() %}{{ token() }}<input type="hidden" name="version" value="{{ target.session_version }}">{% endmacro %}
+{% block content %}
+<div class="panel-head">
+  <a href="/admin">← Управление школой</a>
+  <a href="/admin/journal?user_id={{ target.id }}">История изменений →</a>
+</div>
+<p class="eyebrow">ПОЛЬЗОВАТЕЛЬ №{{ target.id }}</p>
+<h1>{{ target.name }}</h1>
+<p>{{ target.username }} · {{ roles[target.role] }} · {{ 'Доступ открыт' if target.active else 'Доступ закрыт' }}</p>
+<div class="user-grid">
+  <form class="card" method="post">
+    {{ version() }}
+    <h2>Данные пользователя</h2>
+    <label>Имя<input name="name" required minlength="2" maxlength="100" value="{{ target.name }}"></label>
+    <label>Логин<input name="username" pattern="[a-zA-Z0-9_.\-]+" required minlength="3" maxlength="40" value="{{ target.username }}"></label>
+    {% if user.id==target.id %}
+      <input type="hidden" name="role" value="admin">
+      <p>Собственную роль изменить нельзя.</p>
+    {% else %}
+      <label>Роль<select name="role">{% for key,val in roles.items() %}<option value="{{ key }}" {% if key==target.role %}selected{% endif %}>{{ val }}</option>{% endfor %}</select></label>
+    {% endif %}
+    {% if groups %}
+      <p>Группы: {{ groups|map(attribute='title')|join(', ') }}.</p>
+      <label class="radio"><input type="checkbox" name="withdraw" value="1">При смене роли отчислить из групп. Оценки сохранятся.</label>
+    {% endif %}
+    {% if courses %}
+      <p>Курсы: {{ courses|map(attribute='title')|join(', ') }}.</p>
+      <label>Кому передать курсы при смене роли<select name="replacement">
+        <option value="">Оставить текущего преподавателя</option>
+        {% for t in teachers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+      </select></label>
+    {% endif %}
+    <p class="hint">После изменения данных потребуется заново войти в аккаунт.</p>
+    <button>Сохранить изменения</button>
+  </form>
+  <div id="password">
+    {% if user.id==target.id %}
+      <section class="card"><h2>Личный пароль</h2><a class="button" href="/password">Сменить свой пароль</a></section>
+    {% else %}
+      <form class="card" method="post" action="/admin/users/{{ target.id }}/password">
+        {{ version() }}
+        <h2>Задать пароль</h2>
+        <label>Новый пароль<input type="password" name="new" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+        <label>Повторите пароль<input type="password" name="repeat" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+        <p class="hint">От 12 до 128 символов. Все открытые сеансы завершатся.</p>
+        <button>Изменить пароль</button>
+      </form>
+      <form class="card" method="post" action="/admin/users/{{ target.id }}/reset-password">
+        {{ version() }}
+        <h2>Сброс пароля</h2>
+        <p>{% if demo %}Вернётся исходный пароль учебной записи.{% else %}Система создаст случайный пароль и покажет его один раз.{% endif %} Все открытые сеансы завершатся.</p>
+        <label class="radio"><input type="checkbox" name="confirm" value="yes" required>Подтверждаю сброс для <strong>{{ target.username }}</strong></label>
+        <button class="danger">Сбросить пароль</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

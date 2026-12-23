@@ -1,0 +1,12 @@
+.env
+.env.*
+instance/
+backups/
+*.dump
+*.log
+demo-password.txt
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+lessons_current.csv

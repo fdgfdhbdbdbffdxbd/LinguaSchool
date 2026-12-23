@@ -1,5 +1,14 @@
 # LinguaSchool
 
+## [Итоговая версия школы иностранных языков](LinguaGuard_PG/README.md)
+
+LinguaGuard на Flask и PostgreSQL. Включены админ-панель, заявки на курсы, тестирование уровня, расписание из 5 200 занятий, домашние задания и журнал действий. [Исходники](LinguaGuard_PG/project) · [Инструкция для Windows и Linux](LinguaGuard_PG/README.md) · [Тесты](LinguaGuard_PG/project/tests)
+
+---
+
+# Предыдущие версии и материалы
+
+
 ## Курсовой проект «Школа иностранных языков»
 
 [Версия LinguaGuard на SQLite](LinguaGuard/README.md) · [Записка PDF](LinguaGuard/report/LinguaGuard.pdf) · [Word](LinguaGuard/report/LinguaGuard.docx) · [78 проверок](LinguaGuard/verification/test-results.txt)

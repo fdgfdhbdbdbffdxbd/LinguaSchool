@@ -1,0 +1,28 @@
+{% from 'macros.html' import token with context %}
+<section class="card">
+  <div class="panel-head">
+    <h2>{{ r.title }}</h2>
+    <span class="tag">{{ {'pending':'На рассмотрении','approved':'Одобрена','rejected':'Отклонена'}[r.status] }}</span>
+  </div>
+  <p>{{ r.student }} ({{ r.username }}) · заявка №{{ r.id }} от {{ r.created_at.replace('T',' ') }}</p>
+  {% if r.status=='pending' %}
+  <form method="post" action="{{ url_for('review_course_request',rid=r.id) }}">
+    {{ token() }}
+    {% if dashboard_review %}<input type="hidden" name="from_dashboard" value="1">{% endif %}
+    <label>Преподаватель (нужен для одобрения)
+      <select name="teacher_id">
+        <option value="">Выберите преподавателя</option>
+        {% for t in teachers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Комментарий ученику <input name="note" maxlength="500"></label>
+    <div class="actions">
+      <button name="decision" value="approved"{% if not teachers %} disabled{% endif %}>Одобрить и зачислить</button>
+      <button name="decision" value="rejected" class="danger">Отклонить</button>
+    </div>
+  </form>
+  {% else %}
+    {% if r.teacher %}<p>Назначен: {{ r.teacher }} · {{ r.group_title }}</p>{% endif %}
+    {% if r.note %}<p class="prose">{{ r.note }}</p>{% endif %}
+  {% endif %}
+</section>

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="/admin">← Управление школой</a>
+<p class="eyebrow">ЛОКАЛЬНЫЙ СЕРВЕР · {{ info.dbname }}</p>
+<h1>PostgreSQL {{ info.version.split(' ')[0] }}</h1>
+<p>127.0.0.1 · порт {{ info.port }} · роль приложения {{ info.dbuser }}</p>
+<section class="hero">
+  <div>
+    <p class="eyebrow">ОСНОВНАЯ ТАБЛИЦА LESSONS</p>
+    <h2>{{ counts.lessons }} занятий в базе</h2>
+    <p><code>SELECT COUNT(*) FROM lessons;</code></p>
+    <a class="button" href="/schedule">Открыть расписание →</a>
+  </div>
+  <div>{% for row in breakdown %}
+    <p><strong>{{ row.language }}</strong><br>Занятий — {{ row.n }}, групп — {{ row.groups }}</p>
+  {% endfor %}</div>
+</section>
+<h2>Таблицы и количество записей</h2>
+<p>Данные получены напрямую из PostgreSQL. Обновите страницу после изменения записей.</p>
+<div class="grid">
+  {% set part = counts.items()|list|batch(7)|list %}
+    {% for entries in part %}
+    <div class="table-wrap admin-table"><table><thead><tr><th>Таблица</th><th>Строк</th></tr></thead>
+      <tbody>{% for key,value in entries %}<tr><td><code>{{ key }}</code></td><td>{{ value }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endfor %}
+</div>
+<h2>Последние сдачи домашних работ</h2>
+<p>Записи из таблицы <code>submissions</code>. Время и оценка обновляются после перезагрузки страницы.</p>
+<div class="table-wrap admin-table"><table>
+<thead><tr><th>№</th><th>Задание</th><th>Ученик</th><th>Сдано</th><th>Проверка</th></tr></thead>
+<tbody>{% for s in submissions %}<tr><td>{{ s.id }}</td><td>{{ s.title }}</td><td>{{ s.name }}</td>
+<td>{{ s.submitted.replace('T',' ') }}</td><td>{{ s.grade if s.grade is not none else 'Ожидает проверки' }}</td></tr>
+{% else %}<tr><td colspan="5">Ни одной сдачи пока нет. Отправьте ответ из кабинета ученика.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

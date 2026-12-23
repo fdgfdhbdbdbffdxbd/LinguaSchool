@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import token with context %}
+{% block content %}
+<div class="login register">
+  <section>
+    <p class="eyebrow">LINGUAGUARD / ЯЗЫКОВАЯ ШКОЛА</p>
+    <h1>Регистрация ученика</h1>
+    <p class="lead">Создайте аккаунт и пройдите тест на уровень английского. Можно сразу подать заявку на курс. Доступ появится после одобрения администратором.</p>
+    <a href="/login">← Вернуться ко входу</a>
+  </section>
+  <form class="card" method="post">
+    {{ token() }}
+    <h2>Ваши данные</h2>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <label>Имя и фамилия<input name="name" required minlength="2" maxlength="100" autocomplete="name" pattern="[^\p{N}]+" title="Без цифр" value="{{ request.form.get('name','') }}"></label>
+    <small>Укажите имя и фамилию без цифр.</small>
+    <label>Логин<input name="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\-]+" autocomplete="username" value="{{ request.form.get('username','') }}"></label>
+    <small>От 3 символов. Латинские буквы, цифры, точка, дефис и подчёркивание.</small>
+    <label>Пароль<input type="password" name="password" required minlength="9" maxlength="128" autocomplete="new-password"></label>
+    <small>От 9 до 128 символов. Придумайте свой пароль.</small>
+    <label>Повторите пароль<input type="password" name="repeat" required minlength="9" maxlength="128" autocomplete="new-password"></label>
+    {% if catalog %}
+    <label>Заявка на курс (необязательно)
+      <select name="course_id"><option value="">Выбрать позже</option>
+        {% for c in catalog %}<option value="{{ c.id }}"{% if request.form.get('course_id')==c.id|string %} selected{% endif %}>{{ c.title }} · {{ c.language }} · {{ c.level }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <button>Создать аккаунт</button>
+  </form>
+</div>
+{% endblock %}

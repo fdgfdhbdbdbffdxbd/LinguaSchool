@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import token with context %}
+{% block content %}
+<p class="eyebrow">ОБУЧЕНИЕ</p>
+<h1>Мои курсы</h1>
+<p class="lead">Материалы курсов, к которым у вас есть доступ.</p>
+{% if user.role=='student' %}
+<section class="card">
+  <h2>Запись на курс</h2>
+  {% if catalog %}
+  <p>Выберите курс. После одобрения заявки администратор назначит преподавателя и откроет доступ.</p>
+  <form method="post" action="{{ url_for('request_course') }}">{{ token() }}
+    <label>Курс
+      <select name="course_id" required><option value="">Выберите курс</option>
+      {% for c in catalog %}<option value="{{ c.id }}">{{ c.title }} · {{ c.language }} · {{ c.level }}</option>{% endfor %}
+      </select>
+    </label>
+    <button>Подать заявку</button>
+  </form>
+  {% else %}<p>Сейчас нет курсов, на которые можно подать новую заявку.</p>{% endif %}
+</section>
+{% if applications %}
+<h2>Мои заявки</h2>
+<div class="grid">
+{% for r in applications %}
+  <article class="card">
+    <h3>{{ r.title }}</h3>
+    <span class="tag">{{ {'pending':'На рассмотрении','approved':'Одобрена','rejected':'Отклонена'}[r.status] }}</span>
+    <p>Подана: {{ r.created_at.replace('T',' ') }}</p>
+    {% if r.teacher %}<p>При одобрении назначен преподаватель: {{ r.teacher }}</p>{% endif %}
+    {% if r.note %}<p class="prose">{{ r.note }}</p>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% endif %}
+<h2>Доступные мне курсы</h2>
+{% endif %}
+<div class="grid">
+{% for c in courses %}
+  <a class="card course-link" href="{{ url_for('course',cid=c.id) }}"><span class="tag">{{ c.language }} · {{ c.level }}</span>
+  <h2>{{ c.title }}</h2><p>{{ c.description }}</p><small>{{ c.teacher }}</small></a>
+{% else %}<p>Нет доступных курсов.</p>{% endfor %}
+</div>
+{% endblock %}

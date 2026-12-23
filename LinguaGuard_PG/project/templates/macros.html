@@ -1,0 +1,1 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}{% macro group_select(groups) %}<label>Группа<select name="group_id" required>{% for g in groups %}<option value="{{ g.id }}">{{ g.title }}</option>{% endfor %}</select></label>{% endmacro %}

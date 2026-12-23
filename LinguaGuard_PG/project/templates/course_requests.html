@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import token with context %}
+{% block content %}
+<a href="{{ url_for('admin') }}">← Управление школой</a>
+<p class="eyebrow">АДМИНИСТРАТОР</p>
+<h1>Заявки на курсы</h1>
+<p class="lead">При одобрении ученик попадёт в группу выбранного преподавателя. Если такой группы нет, она будет создана.</p>
+{% for r in entries %}
+{% include 'course_request_card.html' %}
+{% else %}<p>Заявок пока нет.</p>{% endfor %}
+{% endblock %}
